@@ -1,0 +1,9 @@
+{
+  "name": "nagarseva",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI civic assistant: report civic issues with a photo, AI triage, live map and authority dashboard",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node --test tests/analyze.test.js" }
+}

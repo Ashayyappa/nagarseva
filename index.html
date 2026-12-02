@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NagarSeva – AI Civic Assistant</title>
+<meta name="description" content="Report potholes, garbage, broken streetlights and water leaks. AI identifies the issue, sets a priority and routes it to the right department.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='9' fill='%23f26419'/%3E%3Cpath d='M18 7c-5 0-8 3.6-8 8 0 6 8 14 8 14s8-8 8-14c0-4.4-3-8-8-8z' fill='%23fff'/%3E%3C/svg%3E">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#f26419"/><path d="M18 7c-5 0-8 3.6-8 8 0 6 8 14 8 14s8-8 8-14c0-4.4-3-8-8-8z" fill="#fff"/><circle cx="18" cy="15" r="3.2" fill="#f26419"/></svg>
+      <b>NagarSeva</b><span>AI civic assistant · Pune</span>
+    </div>
+    <nav id="nav">
+      <a href="#report">Report an issue</a><a href="#map">City map</a><a href="#track">Track status</a><a href="#dashboard">Authority dashboard</a>
+    </nav>
+  </div>
+</header>
+<div class="note" id="note"></div>
+
+<main>
+<section class="band view" id="v-report"><div class="wrap">
+  <h2>Report a civic issue</h2>
+  <p class="mute">Snap a photo, mark the spot, and the AI identifies the problem, sets a priority and routes it to the right department.</p>
+  <form id="rf" class="grid2" autocomplete="off">
+    <div>
+      <label for="ph">1. Photo of the issue</label>
+      <div class="drop" id="drop"><div id="dropTxt"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/></svg><br>Tap to take or upload a photo</div><input id="ph" type="file" accept="image/*" capture="environment"></div>
+      <label for="desc">2. What's wrong? <span class="mute">(optional if you add a photo)</span></label>
+      <textarea id="desc" placeholder="e.g. Deep pothole near the bus stop, two-wheelers swerving into traffic"></textarea>
+      <label>3. Where is it? <span class="mute">Use your location or tap the map</span></label>
+      <div id="pickMap" class="lmap"></div>
+      <button type="button" class="alt gps" id="gps">Use my current location</button>
+      <p class="mute small" id="pickTxt">No location picked yet.</p>
+      <label for="lm">Nearest landmark</label>
+      <input id="lm" placeholder="e.g. Opposite Karve Road petrol pump">
+    </div>
+    <div>
+      <div class="card ai" id="aiBox">
+        <div class="row sp"><h3>AI analysis</h3><span class="chip" id="aiMode">Waiting</span></div>
+        <p class="mute" id="aiHint">Add a photo or description, then analyse. You can correct anything before submitting.</p>
+        <button type="button" id="aiBtn">Analyse with AI</button>
+        <div id="aiOut" hidden>
+          <div class="big" id="aiTitle"></div>
+          <p class="mute" id="aiSum"></p>
+          <label for="cat">Issue type</label><select id="cat"></select>
+          <label for="pri">Priority</label><select id="pri"></select>
+          <p class="small mute" id="aiWhy"></p>
+          <label for="dep">Routed to</label><select id="dep"></select>
+          <div class="row sp small" style="margin-top:14px"><span>AI confidence</span><span id="confTxt"></span></div>
+          <div class="meter"><b id="conf" style="width:0"></b></div>
+          <button class="go" id="sub" type="submit" style="margin-top:18px;width:100%">Submit report</button>
+        </div>
+      </div>
+      <div class="card" id="done" hidden style="margin-top:16px">
+        <h3>Report submitted</h3>
+        <p>Your tracking ID is <b id="doneId" style="font-size:22px"></b>. Use it on the Track status tab.</p>
+        <div class="row"><button type="button" class="alt" id="copyId">Copy ID</button><button type="button" id="another">Report another</button></div>
+      </div>
+    </div>
+  </form>
+</div></section>
+
+<section class="band view" id="v-map" hidden><div class="wrap">
+  <div class="row sp"><h2>All reported issues</h2><span class="mute" id="mapCount"></span></div>
+  <div class="chips" id="mapFilt" style="margin:14px 0"></div>
+  <div class="grid2" style="margin-top:0">
+    <div><div id="bigMap" class="lmap"></div>
+      <div class="chips" style="margin-top:10px"><span class="chip"><i style="background:var(--crit)"></i>Critical</span><span class="chip"><i style="background:var(--high)"></i>High</span><span class="chip"><i style="background:var(--med)"></i>Medium</span><span class="chip"><i style="background:var(--low)"></i>Low</span><span class="chip"><i style="background:var(--done)"></i>Resolved</span></div>
+    </div>
+    <div class="list" id="mapList"></div>
+  </div>
+</div></section>
+
+<section class="band view" id="v-track" hidden><div class="wrap">
+  <h2>Track your report</h2>
+  <form id="tf" class="row" style="margin-top:16px;max-width:520px"><input id="tq" placeholder="Tracking ID, e.g. CIV-AB12C" style="flex:1"><button>Track</button></form>
+  <div class="grid2">
+    <div><h3>Your reports</h3><div class="list" id="mine" style="margin-top:12px"></div></div>
+    <div id="trackOut"></div>
+  </div>
+</div></section>
+
+<section class="band view" id="v-dash" hidden><div class="wrap">
+  <div class="row sp"><h2>Municipal operations dashboard</h2><div class="row"><span class="chip" id="role"></span><button class="alt" id="logout" hidden>Sign out</button></div></div>
+  <form class="card login" id="loginForm" hidden style="margin-top:16px">
+    <h3>Officer sign-in</h3>
+    <p class="mute small">Citizens can view the dashboard. Only officers can change status.</p>
+    <label for="em">Email</label><input id="em" type="email" autocomplete="username" required>
+    <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
+    <button style="margin-top:14px">Sign in</button> <span class="mute small" id="loginMsg"></span>
+  </form>
+  <div class="kpis" id="kpis"></div>
+  <div class="grid2" style="margin-top:0">
+    <div class="card"><h3>Open issues by type</h3><div class="bars" id="byCat" style="margin-top:14px"></div></div>
+    <div class="card"><h3>Open issues by area</h3><div class="bars" id="byWard" style="margin-top:14px"></div></div>
+  </div>
+  <div class="row sp" style="margin:28px 0 12px"><h3>Work queue</h3>
+    <div class="row"><select id="fs" style="width:auto"><option value="open">Open only</option><option value="all">All</option><option value="Resolved">Resolved</option></select><select id="fd" style="width:auto"></select></div></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Issue</th><th>Priority</th><th>Area</th><th>Age</th><th>Department</th><th>Status</th><th>Note</th><th></th></tr></thead><tbody id="q"></tbody></table></div>
+</div></section>
+</main>
+
+<div class="ov" id="ov"><div class="sheet" role="dialog" aria-modal="true" id="sheet"></div></div>
+
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
